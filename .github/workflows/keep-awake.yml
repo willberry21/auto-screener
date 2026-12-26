@@ -1,0 +1,27 @@
+name: Keep Awake
+
+# GitHub pauses scheduled jobs after 60 days without a change to the project.
+# That stopped the Runner Scanner on October 19, 2026. Twice a month this
+# writes the date to one small file, which counts as a change.
+on:
+  schedule:
+    - cron: "23 9 1,15 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record today's date
+        run: |
+          date -u +"%Y-%m-%d %H:%M UTC" > .github/last-awake.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/last-awake.txt
+          git commit -m "Keep the scanner awake"
+          git push
